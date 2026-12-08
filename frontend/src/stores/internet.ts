@@ -6,18 +6,26 @@ export interface QualityTarget {
   target_id: string
   address: string
   probe_type: string
-  latency_ms: {
+  latency_ms: number | {
     min: number | null
     median: number | null
     p95: number | null
     max: number | null
     count: number
     timeouts: number
-  }
+  } | null
   jitter_ms: number | null
   loss_pct: number
   status: string
   last_probe_at: number
+}
+
+function extractLatencyMs(
+  latency_ms: number | { median: number | null } | null,
+): number | null {
+  if (latency_ms == null) return null
+  if (typeof latency_ms === 'number') return latency_ms
+  return latency_ms.median ?? null
 }
 
 export interface InterfaceInfo {
@@ -429,21 +437,21 @@ export const useInternetStore = defineStore('internet', () => {
   const isDegraded = computed(() => overview.value?.connection_status === 'degraded')
   const primaryLatency = computed(() => {
     let target = quality.value?.targets?.find(t => t.target_id === 'primary')
-    if (target?.latency_ms?.median != null) return target.latency_ms.median
+    if (target) return extractLatencyMs(target.latency_ms)
     target = overview.value?.internet_quality?.primary
-    return target?.latency_ms?.median ?? null
+    return target ? extractLatencyMs(target.latency_ms) : null
   })
   const primaryLoss = computed(() => {
     let target = quality.value?.targets?.find(t => t.target_id === 'primary')
-    if (target?.loss_pct != null) return target.loss_pct
+    if (target) return target.loss_pct
     target = overview.value?.internet_quality?.primary
     return target?.loss_pct ?? 0
   })
   const gatewayLatency = computed(() => {
     let target = quality.value?.targets?.find(t => t.target_id === 'gateway')
-    if (target?.latency_ms?.median != null) return target.latency_ms.median
+    if (target) return extractLatencyMs(target.latency_ms)
     target = overview.value?.internet_quality?.gateway
-    return target?.latency_ms?.median ?? null
+    return target ? extractLatencyMs(target.latency_ms) : null
   })
 
   const qualityBadge = computed(() => qualityStatus.value?.overall.badge ?? '—')

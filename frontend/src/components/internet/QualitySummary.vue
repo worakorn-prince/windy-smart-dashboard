@@ -29,14 +29,36 @@ const address = computed(() => target.value?.address ?? '—')
 const probeType = computed(() => target.value?.probe_type ?? '—')
 const status = computed(() => target.value?.status ?? 'unavailable')
 
-const medianLatency = computed(() => latency.value?.median)
-const minLatency = computed(() => latency.value?.min)
-const maxLatency = computed(() => latency.value?.max)
-const p95Latency = computed(() => latency.value?.p95)
+function isLatencyObject(v: unknown): v is { min: number | null; median: number | null; p95: number | null; max: number | null; count: number; timeouts: number } {
+  return v != null && typeof v === 'object'
+}
+
+const medianLatency = computed(() => {
+  const v = latency.value
+  return isLatencyObject(v) ? v.median : null
+})
+const minLatency = computed(() => {
+  const v = latency.value
+  return isLatencyObject(v) ? v.min : null
+})
+const maxLatency = computed(() => {
+  const v = latency.value
+  return isLatencyObject(v) ? v.max : null
+})
+const p95Latency = computed(() => {
+  const v = latency.value
+  return isLatencyObject(v) ? v.p95 : null
+})
 const jitter = computed(() => target.value?.jitter_ms)
 const lossPct = computed(() => target.value?.loss_pct ?? 0)
-const count = computed(() => latency.value?.count ?? 0)
-const timeouts = computed(() => latency.value?.timeouts ?? 0)
+const count = computed(() => {
+  const v = latency.value
+  return isLatencyObject(v) ? v.count : 0
+})
+const timeouts = computed(() => {
+  const v = latency.value
+  return isLatencyObject(v) ? v.timeouts : 0
+})
 const lastProbe = computed(() => target.value?.last_probe_at ?? 0)
 
 const statusClass = computed(() => {
